@@ -4,17 +4,25 @@
 #define MAX_VAGTER 200
 #define DAGE 7
 
-typedef enum { KOK=1, TJENER, OPVASKER } Rolle;
+typedef enum {
+    KOK = 1,
+    TJENER,
+    OPVASKER
+} Rolle;
+
 typedef struct {
     int id;
     char navn[80];
     int alder;
     Rolle rolle;
-    int oenskedeTimer, maxTimer;
+    int oenskedeTimer;
+    int maxTimer;
     int tilgaengelig[DAGE][24];
 } Medarbejder;
 typedef struct {
-    int dag, start, slut;
+    int dag;
+    int start;
+    int slut;
     Rolle rolle;
     int minAlder;
     int medarbejderId; /* 0 betyder ubesat */

@@ -10,44 +10,117 @@
 #include "local_search.h"
 #include "file_handler.h"
 
-void linje(char *tekst,char *s,int n) {
-    printf("%s",tekst); fflush(stdout);
-    if(!fgets(s,n,stdin)) exit(0);
-    if(!strchr(s,'\n')) { int c; while((c=getchar())!='\n' && c!=EOF) {} }
-    s[strcspn(s,"\r\n")]=0;
+// Fjerner resten af den indtastede linje.
+void rydInput(void) {
+    int tegn = getchar();
+
+    while (tegn != '\n' && tegn != EOF) {
+        tegn = getchar();
+    }
 }
-int tal(char *tekst,int min,int max) {
-    char s[100], ekstra; int n;
-    for(;;) { linje(tekst,s,sizeof s); if(sscanf(s,"%d %c",&n,&ekstra)==1 && n>=min && n<=max) return n; printf("Vælg et tal fra %d til %d.\n",min,max); }
+
+void linje(char *tekst, char *s, int n) {
+    printf("%s", tekst);
+
+    if (fgets(s, n, stdin) == NULL) {
+        exit(0);
+    }
+
+    // Fjern linjeskift fra navnet.
+    int i = 0;
+    while (s[i] != '\0' && s[i] != '\n' && s[i] != '\r') {
+        i++;
+    }
+
+    if (s[i] == '\0') {
+        rydInput();
+    }
+
+    s[i] = '\0';
 }
-Rolle vaelgRolle(void) { return (Rolle)tal("1. Kok  2. Tjener  3. Opvasker: ",1,3); }
+
+int tal(char *tekst, int min, int max) {
+    int valg;
+    int resultat;
+
+    do {
+        printf("%s", tekst);
+        resultat = scanf("%d", &valg);
+
+        if (resultat == EOF) {
+            exit(0);
+        }
+
+        rydInput();
+
+        if (resultat == 1 && valg >= min && valg <= max) {
+            return valg;
+        }
+
+        printf("Vælg et tal fra %d til %d.\n", min, max);
+    } while (1);
+}
+
+Rolle vaelgRolle(void) {
+    int valg = tal("1. Kok  2. Tjener  3. Opvasker: ", 1, 3);
+    return (Rolle)valg;
+}
+
 void indtastTilgaengelighed(Medarbejder *m) {
-    for(int d=0;d<DAGE;d++) {
-        printf("Dag %d (1=mandag, 7=søndag)\n",d+1);
-        int start=tal("Tilgængelig fra (0-24, 24 = fri): ",0,24);
-        int slut=start==24?24:tal("Tilgængelig til: ",start+1,24);
-        for(int h=0;h<24;h++) m->tilgaengelig[d][h]=h>=start && h<slut;
+    for (int d = 0; d < DAGE; d++) {
+        printf("Dag %d (1=mandag, 7=søndag)\n", d + 1);
+        int start = tal("Tilgængelig fra (0-24, 24 = fri): ", 0, 24);
+        int slut = 24;
+
+        if (start != 24) {
+            slut = tal("Tilgængelig til: ", start + 1, 24);
+        }
+
+        for (int h = 0; h < 24; h++) {
+            if (h >= start && h < slut) {
+                m->tilgaengelig[d][h] = 1;
+            } else {
+                m->tilgaengelig[d][h] = 0;
+            }
+        }
     }
 }
 
 void oplysninger(Medarbejder *m) {
-    do { linje("Navn: ",m->navn,sizeof m->navn); } while(!m->navn[0]);
-    m->alder=tal("Alder: ",13,120); m->rolle=vaelgRolle();
+    do {
+        linje("Navn: ", m->navn, sizeof m->navn);
+    } while (m->navn[0] == '\0');
+    m->alder = tal("Alder: ", 13, 120);
+    m->rolle = vaelgRolle();
     m->maxTimer=tal("Maksimale timer pr. uge: ",0,168);
     m->oenskedeTimer=tal("Ønskede timer: ",0,m->maxTimer);
     indtastTilgaengelighed(m);
 }
-void gemAktuel(Projekt *p) { if(!gemProjekt(p,"aktuel.txt")) printf("Kunne ikke gemme aktuel.txt\n"); }
+void gemAktuel(Projekt *p) {
+    if (gemProjekt(p, "aktuel.txt") == 0) {
+        printf("Kunne ikke gemme aktuel.txt\n");
+    }
+}
 
 void redigerInformation(Projekt *p, int index) {
     Medarbejder *m = &p->medarbejdere[index];
     int valg;
     do {
-        printf("\nVælg information\n1. Navn\n2. Alder\n3. Rolle\n4. Ønskede timer\n5. Maksimale timer\n6. Tilgængelighed\n0. Tilbage\n");
+        printf("\n");
+        printf("Vælg information\n");
+        printf("1. Navn\n");
+        printf("2. Alder\n");
+        printf("3. Rolle\n");
+        printf("4. Ønskede timer\n");
+        printf("5. Maksimale timer\n");
+        printf("6. Tilgængelighed\n");
+        printf("0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 6);
         switch (valg) {
             case 1:
-                do { linje("Nyt navn: ", m->navn, sizeof m->navn); } while (!m->navn[0]);
+                do {
+                    linje("Nyt navn: ", m->navn, sizeof m->navn);
+                } while (m->navn[0] == '\0');
                 break;
 
             case 2:
@@ -96,7 +169,10 @@ void redigerMedarbejderMenu(Projekt *p) {
     if (id == 0) return;
     int index = findMedarbejder(p, id);
     if (index < 0) { printf("Medarbejderen findes ikke.\n"); return; }
-    printf("\n1. Rediger information\n2. Slet medarbejder\n0. Tilbage\n");
+    printf("\n");
+        printf("1. Rediger information\n");
+        printf("2. Slet medarbejder\n");
+        printf("0. Tilbage\n");
     int valg = tal("Indtast valg: ", 0, 2);
     if (valg == 1) redigerInformation(p, index);
     if (valg == 2 && tal("Bekræft sletning (1 = ja, 0 = nej): ", 0, 1)) {
@@ -109,7 +185,12 @@ void redigerMedarbejderMenu(Projekt *p) {
 void medarbejderMenu(Projekt *p) {
     int valg;
     do {
-        printf("\nMedarbejder\n1. Opret medarbejder\n2. Rediger medarbejder\n3. Information om medarbejdere\n0. Tilbage\n");
+        printf("\n");
+        printf("Medarbejder\n");
+        printf("1. Opret medarbejder\n");
+        printf("2. Rediger medarbejder\n");
+        printf("3. Information om medarbejdere\n");
+        printf("0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 3);
         switch (valg) {
             case 1: {
@@ -173,7 +254,10 @@ void redigerVagt(Projekt *p) {
     if (p->antalVagter == 0) return;
     int nummer = tal("Indtast vagtnummer (0 = tilbage): ", 0, p->antalVagter);
     if (nummer == 0) return;
-    printf("\n1. Tildel til medarbejder\n2. Fjern medarbejder fra vagt\n0. Tilbage\n");
+    printf("\n");
+        printf("1. Tildel til medarbejder\n");
+        printf("2. Fjern medarbejder fra vagt\n");
+        printf("0. Tilbage\n");
     int valg = tal("Indtast valg: ", 0, 2);
     if (valg == 1) {
         visMedarbejdere(p);
@@ -194,7 +278,9 @@ void seAktuelVagtplan(Projekt *p) {
     do {
         visVagtplan(p);
         printf("Ubesatte vagter: %d\nFairness-score: %.4f\n", ubesatteVagter(p), fairness(p));
-        printf("\n1. Rediger vagt\n0. Tilbage\n");
+        printf("\n");
+        printf("1. Rediger vagt\n");
+        printf("0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 1);
         if (valg == 1) redigerVagt(p);
     } while (valg != 0);
@@ -239,7 +325,13 @@ void autogenererVagtplan(Projekt *p) {
 void vagtplanMenu(Projekt *p) {
     int valg;
     do {
-        printf("\nVagtplan\n1. Se gammel vagtplan\n2. Se aktuel vagtplan\n3. Offentliggør vagtplan\n4. Autogenerer vagtplan\n0. Tilbage\n");
+        printf("\n");
+        printf("Vagtplan\n");
+        printf("1. Se gammel vagtplan\n");
+        printf("2. Se aktuel vagtplan\n");
+        printf("3. Offentliggør vagtplan\n");
+        printf("4. Autogenerer vagtplan\n");
+        printf("0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 4);
         switch (valg) {
             case 1:
@@ -273,7 +365,11 @@ void hovedMenu(void) {
     if (indlaesProjekt(&p, "aktuel.txt")) printf("Tidligere data indlæst.\n");
     int valg;
     do {
-        printf("\n=======Menu=======\n1. Vagtplan\n2. Medarbejder\n0. Afslut program\n");
+        printf("\n");
+        printf("=======Menu=======\n");
+        printf("1. Vagtplan\n");
+        printf("2. Medarbejder\n");
+        printf("0. Afslut program\n");
         valg = tal("Indtast valg: ", 0, 2);
         switch (valg) {
             case 1:
