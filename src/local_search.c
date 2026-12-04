@@ -1,7 +1,7 @@
 #include "local_search.h"
 #include "constraints.h"
 #include "fairness.h"
-static int bedre(const Projekt *p,int ubesat,double score) {
+int bedre(const Projekt *p,int ubesat,double score) {
     int n=ubesatteVagter(p);
     return gyldigVagtplan(p) && (n<ubesat || (n==ubesat && fairness(p)<score-0.00000001));
 }
