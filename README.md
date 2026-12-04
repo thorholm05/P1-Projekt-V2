@@ -2,7 +2,7 @@
 Eksempel på et samlet C17-projekt til AAU P1. Åbn mappen i CLion eller byg med `cmake -S . -B build` og `cmake --build build`.
 
 ## Brug
-Opret medarbejdere med rolle, ønskede og maksimale timer samt tilgængelighed. Opret en vagt pr. nødvendig medarbejder og rolle. Vælg Autogenerer vagtplan. Aktuelle data gemmes i aktuel.txt i programmets arbejdsmappe. Offentliggørelse gemmer en separat arkivfil lokalt.
+Opret medarbejdere med rolle, ønskede og maksimale timer samt tilgængelighed. Vælg Autogenerer vagtplan. Første gang indtastes en vagt pr. nødvendig medarbejder og rolle. Eksisterende vagter genbruges ved efterfølgende generering, hvor flere kan tilføjes. Aktuelle data gemmes i aktuel.txt i programmets arbejdsmappe. Offentliggørelse gemmer en separat arkivfil lokalt, fx uge49.txt. Ugenummeret bruges også ved visning af gamle planer. Under Se aktuel vagtplan kan vagter tildeles eller fjernes ved vagtnummer. Under Rediger medarbejder kan information ændres feltvis, eller medarbejderen slettes.
 
 ## Moduler
 - main: start og Windows UTF-8
