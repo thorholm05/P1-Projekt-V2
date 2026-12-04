@@ -37,13 +37,13 @@ void oplysninger(Medarbejder *m) {
     m->oenskedeTimer=tal("Ønskede timer: ",0,m->maxTimer);
     indtastTilgaengelighed(m);
 }
-void gemAktuel(const Projekt *p) { if(!gemProjekt(p,"aktuel.txt")) puts("Kunne ikke gemme aktuel.txt"); }
+void gemAktuel(const Projekt *p) { if(!gemProjekt(p,"aktuel.txt")) printf("Kunne ikke gemme aktuel.txt\n"); }
 
 void redigerInformation(Projekt *p, int index) {
     Medarbejder *m = &p->medarbejdere[index];
     int valg;
     do {
-        puts("\nVælg information\n1. Navn\n2. Alder\n3. Rolle\n4. Ønskede timer\n5. Maksimale timer\n6. Tilgængelighed\n0. Tilbage");
+        printf("\nVælg information\n1. Navn\n2. Alder\n3. Rolle\n4. Ønskede timer\n5. Maksimale timer\n6. Tilgængelighed\n0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 6);
         switch (valg) {
             case 1:
@@ -68,38 +68,38 @@ void redigerInformation(Projekt *p, int index) {
 }
 
 void redigerMedarbejderMenu(Projekt *p) {
-    if (p->antalMedarbejdere == 0) { puts("Ingen medarbejdere."); return; }
+    if (p->antalMedarbejdere == 0) { printf("Ingen medarbejdere.\n"); return; }
     visMedarbejdere(p);
     int id = tal("Medarbejder-ID (0 = tilbage): ", 0, 1000000);
     if (id == 0) return;
     int index = findMedarbejder(p, id);
-    if (index < 0) { puts("Medarbejderen findes ikke."); return; }
-    puts("\n1. Rediger information\n2. Slet medarbejder\n0. Tilbage");
+    if (index < 0) { printf("Medarbejderen findes ikke.\n"); return; }
+    printf("\n1. Rediger information\n2. Slet medarbejder\n0. Tilbage\n");
     int valg = tal("Indtast valg: ", 0, 2);
     if (valg == 1) redigerInformation(p, index);
     if (valg == 2 && tal("Bekræft sletning (1 = ja, 0 = nej): ", 0, 1)) {
         sletMedarbejder(p, id);
         gemAktuel(p);
-        puts("Medarbejder slettet.");
+        printf("Medarbejder slettet.\n");
     }
 }
 
 void medarbejderMenu(Projekt *p) {
     int valg;
     do {
-        puts("\nMedarbejder\n1. Opret medarbejder\n2. Rediger medarbejder\n3. Information om medarbejdere\n0. Tilbage");
+        printf("\nMedarbejder\n1. Opret medarbejder\n2. Rediger medarbejder\n3. Information om medarbejdere\n0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 3);
         switch (valg) {
             case 1: {
                 Medarbejder m = {0};
                 m.id = tal("ID: ", 1, 1000000);
                 if (findMedarbejder(p, m.id) >= 0 || p->antalMedarbejdere >= MAX_MEDARBEJDERE) {
-                    puts("ID findes allerede, eller listen er fuld.");
+                    printf("ID findes allerede, eller listen er fuld.\n");
                     break;
                 }
                 oplysninger(&m);
                 if (tilfoejMedarbejder(p, m)) gemAktuel(p);
-                else puts("Ugyldig medarbejder.");
+                else printf("Ugyldig medarbejder.\n");
                 break;
             }
             case 2: redigerMedarbejderMenu(p); break;
@@ -114,12 +114,12 @@ void seGammelVagtplan(void) {
     int uge = tal("Vælg ugenummer (1-53): ", 1, 53);
     sprintf(fil, "uge%02d.txt", uge);
     if (indlaesProjekt(&gammel, fil)) visVagtplan(&gammel);
-    else puts("Ingen gemt vagtplan for denne uge.");
+    else printf("Ingen gemt vagtplan for denne uge.\n");
 }
 
 void offentliggoerVagtplan(Projekt *p) {
     if (!p->antalVagter || ubesatteVagter(p) || !gyldigVagtplan(p)) {
-        puts("Vagtplanen er ikke komplet og gyldig.");
+        printf("Vagtplanen er ikke komplet og gyldig.\n");
         return;
     }
     char fil[40];
@@ -131,26 +131,26 @@ void offentliggoerVagtplan(Projekt *p) {
         if (!tal("Ugen findes allerede. Overskriv? (1 = ja, 0 = nej): ", 0, 1)) return;
     }
     if (gemProjekt(p, fil)) printf("Vagtplan offentliggjort lokalt i %s.\n", fil);
-    else puts("Kunne ikke gemme vagtplanen.");
+    else printf("Kunne ikke gemme vagtplanen.\n");
 }
 
 void redigerVagt(Projekt *p) {
     if (p->antalVagter == 0) return;
     int nummer = tal("Indtast vagtnummer (0 = tilbage): ", 0, p->antalVagter);
     if (nummer == 0) return;
-    puts("\n1. Tildel til medarbejder\n2. Fjern medarbejder fra vagt\n0. Tilbage");
+    printf("\n1. Tildel til medarbejder\n2. Fjern medarbejder fra vagt\n0. Tilbage\n");
     int valg = tal("Indtast valg: ", 0, 2);
     if (valg == 1) {
         visMedarbejdere(p);
         int id = tal("Medarbejder-ID: ", 1, 1000000);
         if (tildelMedarbejder(p, nummer, id)) {
             gemAktuel(p);
-            puts("Medarbejderen er tildelt.");
-        } else puts("Tildeling ikke mulig. Kontrollér begrænsninger.");
+            printf("Medarbejderen er tildelt.\n");
+        } else printf("Tildeling ikke mulig. Kontrollér begrænsninger.\n");
     } else if (valg == 2) {
         fjernMedarbejderFraVagt(p, nummer);
         gemAktuel(p);
-        puts("Medarbejderen er fjernet fra vagten.");
+        printf("Medarbejderen er fjernet fra vagten.\n");
     }
 }
 
@@ -159,7 +159,7 @@ void seAktuelVagtplan(Projekt *p) {
     do {
         visVagtplan(p);
         printf("Ubesatte vagter: %d\nFairness-score: %.4f\n", ubesatteVagter(p), fairness(p));
-        puts("\n1. Rediger vagt\n0. Tilbage");
+        printf("\n1. Rediger vagt\n0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 1);
         if (valg == 1) redigerVagt(p);
     } while (valg != 0);
@@ -182,11 +182,11 @@ void opretVagter(Projekt *p) {
 
 void autogenererVagtplan(Projekt *p) {
     if (p->antalMedarbejdere == 0) {
-        puts("Opret medarbejdere før generering.");
+        printf("Opret medarbejdere før generering.\n");
         return;
     }
     if (p->antalVagter == 0) {
-        puts("Indtast arbejdspladsens vagter før generering.");
+        printf("Indtast arbejdspladsens vagter før generering.\n");
         opretVagter(p);
     } else if (tal("Tilføj flere vagter før generering? (1 = ja, 0 = nej): ", 0, 1)) {
         opretVagter(p);
@@ -204,7 +204,7 @@ void autogenererVagtplan(Projekt *p) {
 void vagtplanMenu(Projekt *p) {
     int valg;
     do {
-        puts("\nVagtplan\n1. Se gammel vagtplan\n2. Se aktuel vagtplan\n3. Offentliggør vagtplan\n4. Autogenerer vagtplan\n0. Tilbage");
+        printf("\nVagtplan\n1. Se gammel vagtplan\n2. Se aktuel vagtplan\n3. Offentliggør vagtplan\n4. Autogenerer vagtplan\n0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 4);
         switch (valg) {
             case 1: seGammelVagtplan(); break;
@@ -217,10 +217,10 @@ void vagtplanMenu(Projekt *p) {
 
 void hovedMenu(void) {
     Projekt p = {0};
-    if (indlaesProjekt(&p, "aktuel.txt")) puts("Tidligere data indlæst.");
+    if (indlaesProjekt(&p, "aktuel.txt")) printf("Tidligere data indlæst.\n");
     int valg;
     do {
-        puts("\n=======Menu=======\n1. Vagtplan\n2. Medarbejder\n0. Afslut program");
+        printf("\n=======Menu=======\n1. Vagtplan\n2. Medarbejder\n0. Afslut program\n");
         valg = tal("Indtast valg: ", 0, 2);
         switch (valg) {
             case 1: vagtplanMenu(&p); break;
