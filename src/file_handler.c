@@ -3,18 +3,18 @@
 #include "employee.h"
 #include "schedule.h"
 #include "constraints.h"
-int gemProjekt(const Projekt *p,const char *filnavn) {
+int gemProjekt(Projekt *p,char *filnavn) {
     FILE *f=fopen(filnavn,"w"); if(!f) return 0;
     fprintf(f,"P1V1\n%d %d\n",p->antalMedarbejdere,p->antalVagter);
     for(int i=0;i<p->antalMedarbejdere;i++) {
-        const Medarbejder *m=&p->medarbejdere[i];
+        Medarbejder *m=&p->medarbejdere[i];
         fprintf(f,"%d %d %d %d %d\n%s\n",m->id,m->alder,m->rolle,m->oenskedeTimer,m->maxTimer,m->navn);
         for(int d=0;d<DAGE;d++) { for(int h=0;h<24;h++) fprintf(f,"%d",m->tilgaengelig[d][h]); fputc('\n',f); }
     }
-    for(int i=0;i<p->antalVagter;i++) { const Vagt *v=&p->vagter[i]; fprintf(f,"%d %d %d %d %d %d\n",v->dag,v->start,v->slut,v->rolle,v->minAlder,v->medarbejderId); }
+    for(int i=0;i<p->antalVagter;i++) { Vagt *v=&p->vagter[i]; fprintf(f,"%d %d %d %d %d %d\n",v->dag,v->start,v->slut,v->rolle,v->minAlder,v->medarbejderId); }
     int ok=!ferror(f); return fclose(f)==0 && ok;
 }
-int indlaesProjekt(Projekt *p,const char *filnavn) {
+int indlaesProjekt(Projekt *p,char *filnavn) {
     FILE *f=fopen(filnavn,"r"); if(!f) return 0;
     Projekt temp={0}; int nm,nv,rolle; char magic[6];
     if(fscanf(f,"%5s%d%d",magic,&nm,&nv)!=3 || magic[0]!='P' || magic[1]!='1' || magic[2]!='V' || magic[3]!='1' || magic[4]!=0 || nm<0 || nm>MAX_MEDARBEJDERE || nv<0 || nv>MAX_VAGTER) goto fejl;

@@ -7,16 +7,16 @@ int tilfoejVagt(Projekt *p,Vagt v) {
     v.medarbejderId=0;
     p->vagter[p->antalVagter++]=v; return 1;
 }
-int tildelteTimer(const Projekt *p,int id) {
+int tildelteTimer(Projekt *p,int id) {
     int timer=0;
     for(int i=0;i<p->antalVagter;i++) if(p->vagter[i].medarbejderId==id) timer+=p->vagter[i].slut-p->vagter[i].start;
     return timer;
 }
 void nulstilVagtplan(Projekt *p) { for(int i=0;i<p->antalVagter;i++) p->vagter[i].medarbejderId=0; }
-void visVagtplan(const Projekt *p) {
-    const char *dage[]={"Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"};
+void visVagtplan(Projekt *p) {
+    char *dage[]={"Mandag","Tirsdag","Onsdag","Torsdag","Fredag","Lørdag","Søndag"};
     for(int d=0;d<DAGE;d++) for(int i=0;i<p->antalVagter;i++) {
-        const Vagt *v=&p->vagter[i]; if(v->dag!=d) continue;
+        Vagt *v=&p->vagter[i]; if(v->dag!=d) continue;
         int m=findMedarbejder(p,v->medarbejderId);
         printf("Vagt %d: %s %02d-%02d %s: %s\n",i+1,dage[d],v->start,v->slut,rolleNavn(v->rolle),m<0?"UBESAT":p->medarbejdere[m].navn);
     }

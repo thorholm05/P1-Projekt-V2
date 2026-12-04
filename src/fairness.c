@@ -5,13 +5,13 @@ double afvigelse(int oenskede,int tildelte) {
     double a=(double)(tildelte-oenskede)/oenskede;
     return a<0?-a:a;
 }
-double fairness(const Projekt *p) {
+double fairness(Projekt *p) {
     double sum=0;
     for(int i=0;i<p->antalMedarbejdere;i++) {
-        const Medarbejder *m=&p->medarbejdere[i];
+        Medarbejder *m=&p->medarbejdere[i];
         double a=afvigelse(m->oenskedeTimer,tildelteTimer(p,m->id));
         sum+=m->oenskedeTimer==0?a:a*a;
     }
     return sum;
 }
-int ubesatteVagter(const Projekt *p) { int n=0; for(int i=0;i<p->antalVagter;i++) if(!p->vagter[i].medarbejderId) n++; return n; }
+int ubesatteVagter(Projekt *p) { int n=0; for(int i=0;i<p->antalVagter;i++) if(!p->vagter[i].medarbejderId) n++; return n; }

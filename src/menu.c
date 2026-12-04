@@ -10,13 +10,13 @@
 #include "local_search.h"
 #include "file_handler.h"
 
-void linje(const char *tekst,char *s,int n) {
+void linje(char *tekst,char *s,int n) {
     printf("%s",tekst); fflush(stdout);
     if(!fgets(s,n,stdin)) exit(0);
     if(!strchr(s,'\n')) { int c; while((c=getchar())!='\n' && c!=EOF) {} }
     s[strcspn(s,"\r\n")]=0;
 }
-int tal(const char *tekst,int min,int max) {
+int tal(char *tekst,int min,int max) {
     char s[100], ekstra; int n;
     for(;;) { linje(tekst,s,sizeof s); if(sscanf(s,"%d %c",&n,&ekstra)==1 && n>=min && n<=max) return n; printf("Vælg et tal fra %d til %d.\n",min,max); }
 }
@@ -37,7 +37,7 @@ void oplysninger(Medarbejder *m) {
     m->oenskedeTimer=tal("Ønskede timer: ",0,m->maxTimer);
     indtastTilgaengelighed(m);
 }
-void gemAktuel(const Projekt *p) { if(!gemProjekt(p,"aktuel.txt")) printf("Kunne ikke gemme aktuel.txt\n"); }
+void gemAktuel(Projekt *p) { if(!gemProjekt(p,"aktuel.txt")) printf("Kunne ikke gemme aktuel.txt\n"); }
 
 void redigerInformation(Projekt *p, int index) {
     Medarbejder *m = &p->medarbejdere[index];
@@ -49,11 +49,33 @@ void redigerInformation(Projekt *p, int index) {
             case 1:
                 do { linje("Nyt navn: ", m->navn, sizeof m->navn); } while (!m->navn[0]);
                 break;
-            case 2: m->alder = tal("Ny alder: ", 13, 120); break;
-            case 3: m->rolle = vaelgRolle(); break;
-            case 4: m->oenskedeTimer = tal("Ønskede timer: ", 0, m->maxTimer); break;
-            case 5: m->maxTimer = tal("Maksimale timer: ", m->oenskedeTimer, 168); break;
-            case 6: indtastTilgaengelighed(m); break;
+
+            case 2:
+                m->alder = tal("Ny alder: ", 13, 120);
+                break;
+
+            case 3:
+                m->rolle = vaelgRolle();
+                break;
+
+            case 4:
+                m->oenskedeTimer = tal("Ønskede timer: ", 0, m->maxTimer);
+                break;
+
+            case 5:
+                m->maxTimer = tal("Maksimale timer: ", m->oenskedeTimer, 168);
+                break;
+
+            case 6:
+                indtastTilgaengelighed(m);
+                break;
+
+            case 0:
+                break;
+
+            default:
+                printf("Ugyldigt valg\n");
+                break;
         }
         if (valg != 0) {
             for (int i = 0; i < p->antalVagter; i++) {
@@ -102,8 +124,21 @@ void medarbejderMenu(Projekt *p) {
                 else printf("Ugyldig medarbejder.\n");
                 break;
             }
-            case 2: redigerMedarbejderMenu(p); break;
-            case 3: visMedarbejdere(p); break;
+
+            case 2:
+                redigerMedarbejderMenu(p);
+                break;
+
+            case 3:
+                visMedarbejdere(p);
+                break;
+
+            case 0:
+                break;
+
+            default:
+                printf("Ugyldigt valg\n");
+                break;
         }
     } while (valg != 0);
 }
@@ -207,10 +242,28 @@ void vagtplanMenu(Projekt *p) {
         printf("\nVagtplan\n1. Se gammel vagtplan\n2. Se aktuel vagtplan\n3. Offentliggør vagtplan\n4. Autogenerer vagtplan\n0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 4);
         switch (valg) {
-            case 1: seGammelVagtplan(); break;
-            case 2: seAktuelVagtplan(p); break;
-            case 3: offentliggoerVagtplan(p); break;
-            case 4: autogenererVagtplan(p); break;
+            case 1:
+                seGammelVagtplan();
+                break;
+
+            case 2:
+                seAktuelVagtplan(p);
+                break;
+
+            case 3:
+                offentliggoerVagtplan(p);
+                break;
+
+            case 4:
+                autogenererVagtplan(p);
+                break;
+
+            case 0:
+                break;
+
+            default:
+                printf("Ugyldigt valg\n");
+                break;
         }
     } while (valg != 0);
 }
@@ -223,8 +276,20 @@ void hovedMenu(void) {
         printf("\n=======Menu=======\n1. Vagtplan\n2. Medarbejder\n0. Afslut program\n");
         valg = tal("Indtast valg: ", 0, 2);
         switch (valg) {
-            case 1: vagtplanMenu(&p); break;
-            case 2: medarbejderMenu(&p); break;
+            case 1:
+                vagtplanMenu(&p);
+                break;
+
+            case 2:
+                medarbejderMenu(&p);
+                break;
+
+            case 0:
+                break;
+
+            default:
+                printf("Ugyldigt valg\n");
+                break;
         }
     } while (valg != 0);
 }
