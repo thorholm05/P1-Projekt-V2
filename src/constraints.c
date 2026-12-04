@@ -16,7 +16,11 @@ int kanTildeles(Projekt *p, int vagtIndex, int medarbejderIndex) {
     Medarbejder m = p->medarbejdere[medarbejderIndex];
 
     // Rolle og alder.
-    if (m.rolle != v.rolle || m.alder < v.minAlder) {
+    if (m.rolle != v.rolle) {
+        return 0;
+    }
+
+    if (m.alder < v.minAlder) {
         return 0;
     }
 

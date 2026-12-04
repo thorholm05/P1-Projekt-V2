@@ -50,9 +50,8 @@ int gemProjekt(Projekt *p, char *filnavn) {
 int laesMedarbejdere(FILE *fil, Projekt *p, int antal) {
     for (int i = 0; i < antal; i++) {
         Medarbejder m = {0};
-        int rolle;
 
-        if (fscanf(fil, "%d%d%d%d%d", &m.id, &m.alder, &rolle,
+        if (fscanf(fil, "%d%d%d%d%d", &m.id, &m.alder, &m.rolle,
                    &m.oenskedeTimer, &m.maxTimer) != 5) {
             return 0;
         }
@@ -60,8 +59,6 @@ int laesMedarbejdere(FILE *fil, Projekt *p, int antal) {
         if (fscanf(fil, " %79[^\n]", m.navn) != 1) {
             return 0;
         }
-
-        m.rolle = (Rolle)rolle;
 
         for (int d = 0; d < DAGE; d++) {
             for (int h = 0; h < 24; h++) {
@@ -86,15 +83,12 @@ int laesMedarbejdere(FILE *fil, Projekt *p, int antal) {
 int laesVagter(FILE *fil, Projekt *p, int antal) {
     for (int i = 0; i < antal; i++) {
         Vagt v = {0};
-        int rolle;
         int id;
 
         if (fscanf(fil, "%d%d%d%d%d%d", &v.dag, &v.start, &v.slut,
-                   &rolle, &v.minAlder, &id) != 6) {
+                   &v.rolle, &v.minAlder, &id) != 6) {
             return 0;
         }
-
-        v.rolle = (Rolle)rolle;
 
         if (tilfoejVagt(p, v) == 0) {
             return 0;

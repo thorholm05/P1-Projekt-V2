@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include "menu.h"
 #include "employee.h"
 #include "schedule.h"
@@ -19,24 +18,24 @@ void rydInput(void) {
     }
 }
 
-void linje(char *tekst, char *s, int n) {
+void linje(char *tekst, char navn[], int n) {
     printf("%s", tekst);
 
-    if (fgets(s, n, stdin) == NULL) {
+    if (fgets(navn, n, stdin) == NULL) {
         exit(0);
     }
 
-    // Fjern linjeskift fra navnet.
     int i = 0;
-    while (s[i] != '\0' && s[i] != '\n' && s[i] != '\r') {
+
+    while (navn[i] != '\n' && navn[i] != '\0') {
         i++;
     }
 
-    if (s[i] == '\0') {
+    if (navn[i] == '\n') {
+        navn[i] = '\0';
+    } else {
         rydInput();
     }
-
-    s[i] = '\0';
 }
 
 int tal(char *tekst, int min, int max) {
@@ -61,9 +60,12 @@ int tal(char *tekst, int min, int max) {
     } while (1);
 }
 
-Rolle vaelgRolle(void) {
-    int valg = tal("1. Kok  2. Tjener  3. Opvasker: ", 1, 3);
-    return (Rolle)valg;
+int vaelgRolle(void) {
+    printf("1. Kok\n");
+    printf("2. Tjener\n");
+    printf("3. Opvasker\n");
+
+    return tal("Vælg rolle: ", 1, 3);
 }
 
 void indtastTilgaengelighed(Medarbejder *m) {
@@ -163,22 +165,52 @@ void redigerInformation(Projekt *p, int index) {
 }
 
 void redigerMedarbejderMenu(Projekt *p) {
-    if (p->antalMedarbejdere == 0) { printf("Ingen medarbejdere.\n"); return; }
+    if (p->antalMedarbejdere == 0) {
+        printf("Ingen medarbejdere.\n");
+        return;
+    }
     visMedarbejdere(p);
     int id = tal("Medarbejder-ID (0 = tilbage): ", 0, 1000000);
     if (id == 0) return;
     int index = findMedarbejder(p, id);
-    if (index < 0) { printf("Medarbejderen findes ikke.\n"); return; }
+    if (index == -1) {
+        printf("Medarbejderen findes ikke.\n");
+        return;
+    }
     printf("\n");
-        printf("1. Rediger information\n");
+    printf("1. Rediger information\n");
         printf("2. Slet medarbejder\n");
-        printf("0. Tilbage\n");
+    printf("0. Tilbage\n");
     int valg = tal("Indtast valg: ", 0, 2);
     if (valg == 1) redigerInformation(p, index);
     if (valg == 2 && tal("Bekræft sletning (1 = ja, 0 = nej): ", 0, 1)) {
         sletMedarbejder(p, id);
         gemAktuel(p);
         printf("Medarbejder slettet.\n");
+    }
+}
+
+void opretMedarbejder(Projekt *p) {
+    Medarbejder m = {0};
+
+    m.id = tal("ID: ", 1, 1000000);
+
+    if (findMedarbejder(p, m.id) != -1) {
+        printf("ID findes allerede.\n");
+        return;
+    }
+
+    if (p->antalMedarbejdere >= MAX_MEDARBEJDERE) {
+        printf("Listen er fuld.\n");
+        return;
+    }
+
+    oplysninger(&m);
+
+    if (tilfoejMedarbejder(p, m) == 1) {
+        gemAktuel(p);
+    } else {
+        printf("Ugyldig medarbejder.\n");
     }
 }
 
@@ -193,18 +225,9 @@ void medarbejderMenu(Projekt *p) {
         printf("0. Tilbage\n");
         valg = tal("Indtast valg: ", 0, 3);
         switch (valg) {
-            case 1: {
-                Medarbejder m = {0};
-                m.id = tal("ID: ", 1, 1000000);
-                if (findMedarbejder(p, m.id) >= 0 || p->antalMedarbejdere >= MAX_MEDARBEJDERE) {
-                    printf("ID findes allerede, eller listen er fuld.\n");
-                    break;
-                }
-                oplysninger(&m);
-                if (tilfoejMedarbejder(p, m)) gemAktuel(p);
-                else printf("Ugyldig medarbejder.\n");
+            case 1:
+                opretMedarbejder(p);
                 break;
-            }
 
             case 2:
                 redigerMedarbejderMenu(p);
@@ -234,7 +257,7 @@ void seGammelVagtplan(void) {
 }
 
 void offentliggoerVagtplan(Projekt *p) {
-    if (!p->antalVagter || ubesatteVagter(p) || !gyldigVagtplan(p)) {
+    if (p->antalVagter == 0 || ubesatteVagter(p) > 0 || gyldigVagtplan(p) == 0) {
         printf("Vagtplanen er ikke komplet og gyldig.\n");
         return;
     }
@@ -255,9 +278,9 @@ void redigerVagt(Projekt *p) {
     int nummer = tal("Indtast vagtnummer (0 = tilbage): ", 0, p->antalVagter);
     if (nummer == 0) return;
     printf("\n");
-        printf("1. Tildel til medarbejder\n");
+    printf("1. Tildel til medarbejder\n");
         printf("2. Fjern medarbejder fra vagt\n");
-        printf("0. Tilbage\n");
+    printf("0. Tilbage\n");
     int valg = tal("Indtast valg: ", 0, 2);
     if (valg == 1) {
         visMedarbejdere(p);

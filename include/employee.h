@@ -4,6 +4,6 @@
 int tilfoejMedarbejder(Projekt *p, Medarbejder m);
 int findMedarbejder(Projekt *p, int id);
 void visMedarbejdere(Projekt *p);
-char *rolleNavn(Rolle rolle);
+char *rolleNavn(int rolle);
 int sletMedarbejder(Projekt *p, int id);
 #endif

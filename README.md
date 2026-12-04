@@ -18,3 +18,6 @@ Opret medarbejdere med rolle, ønskede og maksimale timer samt tilgængelighed. 
 
 ## Afgrænsninger
 Én uge, hele timer, ingen nattevagter over midnat, én rolle pr. medarbejder og ét tilgængelighedsinterval pr. dag i menuen. Ingen historiske fairnesspoint eller weekendfordeling. Hvilekontrollen er en forenkling og ikke en fuldstændig kontrol af dansk lovgivning, herunder regler for unge. Greedy og local search garanterer ikke et globalt optimum eller en komplet plan. Fairness-formlen skal sammenholdes med den endelige rapport. Offentliggørelse er lokal arkivering, ikke udsendelse til medarbejdere. Windows-konsolinput med UTF-8 afhænger af terminalen.
+
+## Kodestil
+Roller er heltal (1 = kok, 2 = tjener, 3 = opvasker). Fairness-funktionen afvigelse returnerer nu medarbejderens bidrag til den samlede score, dvs. kvadreret relativ afvigelse ved positive ønskede timer. Den samlede score er uændret.

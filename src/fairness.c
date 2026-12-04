@@ -1,35 +1,26 @@
 #include "fairness.h"
 #include "schedule.h"
 
-// Beregner den enkelte medarbejders afvigelse.
+// Beregn medarbejderens bidrag til fairness-scoren.
 double afvigelse(int oenskede, int tildelte) {
     if (oenskede == 0) {
         return tildelte;
     }
 
-    double a = (double)(tildelte - oenskede) / oenskede;
+    double forskel = tildelte - oenskede;
+    double relativAfvigelse = forskel / oenskede;
 
-    if (a < 0) {
-        a = -a;
-    }
-
-    return a;
+    return relativAfvigelse * relativAfvigelse;
 }
 
-// Samlet score for alle medarbejdere.
 double fairness(Projekt *p) {
     double sum = 0;
 
     for (int i = 0; i < p->antalMedarbejdere; i++) {
         Medarbejder m = p->medarbejdere[i];
         int timer = tildelteTimer(p, m.id);
-        double a = afvigelse(m.oenskedeTimer, timer);
 
-        if (m.oenskedeTimer == 0) {
-            sum = sum + a;
-        } else {
-            sum = sum + a * a;
-        }
+        sum = sum + afvigelse(m.oenskedeTimer, timer);
     }
 
     return sum;
