@@ -20,3 +20,16 @@ void visMedarbejdere(const Projekt *p) {
         printf("%d: %s, %d år, %s, ønsket %d, maks %d, tildelt %d timer\n",m->id,m->navn,m->alder,rolleNavn(m->rolle),m->oenskedeTimer,m->maxTimer,tildelteTimer(p,m->id));
     }
 }
+
+int sletMedarbejder(Projekt *p, int id) {
+    int index = findMedarbejder(p, id);
+    if (index < 0) return 0;
+    for (int i = 0; i < p->antalVagter; i++) {
+        if (p->vagter[i].medarbejderId == id)
+            p->vagter[i].medarbejderId = 0;
+    }
+    for (int i = index; i < p->antalMedarbejdere - 1; i++)
+        p->medarbejdere[i] = p->medarbejdere[i + 1];
+    p->antalMedarbejdere--;
+    return 1;
+}
